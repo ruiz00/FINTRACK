@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FINTRACK</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <h2 onclick="document.getElementById('sidebar').classList.toggle('open')">FINTRACK</h2>
+      <nav id="nav">
+        <a data-page="dashboard" class="active">Tableau de bord</a>
+        <a data-page="membres">Membres</a>
+        <a data-page="cotisations">Cotisations</a>
+        <a data-page="recettes">Recettes</a>
+        <a data-page="depenses">Dépenses</a>
+        <a data-page="tresorerie">Trésorerie</a>
+        <a data-page="budgets">Budgets</a>
+        <a data-page="commissaires">Commissaires</a>
+        <a data-page="rapports">Rapports</a>
+        <a data-page="admin">Administration</a>
+      </nav>
+      <div class="user-box">
+        <div id="user-name">—</div>
+        <div id="user-role" class="muted"></div>
+        <button id="logout-btn">Déconnexion</button>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

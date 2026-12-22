@@ -1,0 +1,61 @@
+# Dépendances
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables d'environnement (JAMAIS commiter)
+.env
+.env.local
+.env.*.local
+
+# Base de données locale (si utilisée en dev)
+*.db
+*.db-shm
+*.db-wal
+db/*.db
+db/*.db-*
+
+# Fichiers générés / temporaires
+dist/
+build/
+.tmp/
+tmp/
+*.log
+*.pid
+
+# Couverture de tests
+coverage/
+.nyc_output/
+
+# IDE / éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Justificatifs uploadés (si stockés localement en dev)
+uploads/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.docx
+*.xlsx
+
+# Déploiement
+.vercel/
+.netlify/
+.render/
+fly.toml
+Dockerfile
+docker-compose.yml
+
+# Divers
+*.bak
+*.orig
+.cache/

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FINTRACK — Connexion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+  <form id="login-form" class="card login-card">
+    <h1>FINTRACK</h1>
+    <p class="subtitle">Gestion financière de l'association</p>
+    <input name="email" type="email" placeholder="Email" required autocomplete="username" />
+    <input name="motDePasse" type="password" placeholder="Mot de passe" required autocomplete="current-password" />
+    <button type="submit">Se connecter</button>
+    <p id="err" class="error"></p>
+    <p class="hint">Pas encore de compte ? <a href="register.html">Créer un compte</a></p>
+  </form>
+  <script>
+    document.getElementById('login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: fd.get('email'),
+          motDePasse: fd.get('motDePasse'),
+        }),
+      });
+      if (res.ok) location.href = '/index.html';
+      else document.getElementById('err').textContent = 'Identifiants invalides';
+    };
+  </script>
+</body>
+</html>

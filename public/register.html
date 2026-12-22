@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FINTRACK — Créer un compte</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+  <form id="register-form" class="card login-card">
+    <h1>FINTRACK</h1>
+    <p class="subtitle">Créer un compte</p>
+    <input name="nom" type="text" placeholder="Nom complet" required />
+    <input name="email" type="email" placeholder="Email" required />
+    <input name="motDePasse" type="password" placeholder="Mot de passe (8 car. min)" required minlength="8" />
+    <select name="role" required>
+      <option value="">— Choisir un rôle —</option>
+      <option value="president">Président</option>
+      <option value="tresorier">Trésorier</option>
+      <option value="secretaire">Secrétaire général</option>
+      <option value="commissaire_cycle1">Commissaire aux comptes — Cycle 1</option>
+      <option value="commissaire_cycle2">Commissaire aux comptes — Cycle 2</option>
+    </select>
+    <button type="submit">Créer le compte</button>
+    <p id="msg" class="error"></p>
+    <p class="hint">Déjà un compte ? <a href="login.html">Se connecter</a></p>
+  </form>
+  <script>
+    document.getElementById('register-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nom: fd.get('nom'),
+          email: fd.get('email'),
+          motDePasse: fd.get('motDePasse'),
+          role: fd.get('role'),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        msg.style.color = '#1b7f3a';
+        msg.textContent = 'Compte créé. Redirection...';
+        setTimeout(() => location.href = '/login.html', 1200);
+      } else {
+        const err = data.error;
+        msg.textContent = typeof err === 'string'
+          ? err
+          : (err?.fieldErrors ? JSON.stringify(err.fieldErrors) : 'Erreur');
+      }
+    };
+  </script>
+</body>
+</html>
