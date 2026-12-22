@@ -237,8 +237,3 @@ Non incluses dans cette version mais l'architecture permet de les ajouter :
 ## Licence
 
 Projet interne d'association. Tous droits réservés.
-```
-
----
-
-Ce README couvre tout ce dont un nouveau développeur ou un membre du bureau a besoin pour comprendre, installer, configurer et déployer l'application. Placez-le à la racine du projet sous le nom `README.md`.
