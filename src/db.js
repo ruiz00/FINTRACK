@@ -1,4 +1,4 @@
-import { createClient } from '@libsql/client';
+import { createClient } from '@libsql/client/web';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,13 @@ const dbDir = path.join(__dirname, '..', 'db');
 if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
 
 const useTurso = !!process.env.TURSO_DATABASE_URL;
+
+if (!useTurso && process.env.VERCEL) {
+  throw new Error(
+    'TURSO_DATABASE_URL est requis sur Vercel. ' +
+    'Le système de fichiers Vercel est éphémère, SQLite local ne fonctionne pas.'
+  );
+}
 
 export const client = createClient(
   useTurso
