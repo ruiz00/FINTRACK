@@ -40,4 +40,13 @@ app.use('/api', api);
 /*const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`FINTRACK sur http://localhost:${PORT}`);
-});
+});*/
+const PORT = process.env.PORT || 3000;
+
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(` FINTRACK sur http://localhost:${PORT}`);
+  });
+}
+
+export default app;
