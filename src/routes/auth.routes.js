@@ -24,7 +24,12 @@ export default function authRoutes() {
     if (!email || !motDePasse) return res.status(400).json({ error: 'Champs requis' });
     const result = await login(email, motDePasse);
     if (!result) return res.status(401).json({ error: 'Identifiants invalides' });
-    res.cookie('sid', result.sid, { httpOnly: true, sameSite: 'strict' });
+    res.cookie('sid', result.sid, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      maxAge: 30 * 60 * 1000, // 30 minutes
+    });
     await journaliser(result.user.id, 'login');
     res.json({ user: result.user });
   });
