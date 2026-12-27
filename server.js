@@ -1,0 +1,21 @@
+import 'dotenv/config';
+import path from 'node:path';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import { api } from './src/routes/api.routes.js';
+import { recu } from './src/routes/recu.routes.js';
+const app = express();
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '50kb' }), cookieParser());
+app.use(express.static(path.resolve('public')));
+app.use('/vendor/pdfjs', express.static(path.resolve('node_modules/pdfjs-dist/legacy/build')));
+app.use('/vendor/fonts', express.static(path.resolve('node_modules/pdfjs-dist/standard_fonts')));
+app.use('/recu', recu);
+app.use('/api', api);
+app.use((err, req, res, next) => {
+  if (err.name === 'ZodError') return res.status(400).json({ error: err.issues.map(i => `${i.path.join('.')} : ${i.message}`).join(', ') });
+  console.error(err);
+  res.status(err.status || 500).json({ error: 'Erreur serveur' });
+});
+if (process.env.VERCEL !== '1') app.listen(process.env.PORT || 3000, () => console.log(`FINTRACK : http://localhost:${process.env.PORT || 3000}`));
+export default app;

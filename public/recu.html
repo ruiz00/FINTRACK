@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FINTRACK</title><link rel="stylesheet" href="/styles.css"></head><body class="recu"><main class="card"><h1 id="t">Reçu</h1><dl id="d"></dl><p><button id="img" type="button" disabled>Télécharger l’image</button> <a class="btn" id="wa" target="_blank" rel="noopener">Partager WhatsApp</a></p><p><a id="pdf">Ou télécharger en PDF</a></p><div id="vue">Chargement de l’aperçu…</div></main>
+<script>const base=location.pathname.replace(/\/$/,'');pdf.href=base+'/pdf';pdf.download='';
+fetch(base+'/data').then(r=>r.json()).then(o=>{t.textContent=o.nom_association+' : reçu '+o.reference;for(const [k,v] of [['Date',o.date_op.split('-').reverse().join('/')],['Nom',o.tiers_nom],['Objet',o.libelle],['Catégorie',o.categorie],['Paiement',o.mode_paiement],['Montant',o.montant.toLocaleString('fr-FR')+' XAF']]){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v||'—';d.append(a,b)}
+wa.href='https://wa.me/?text='+encodeURIComponent('Bonjour, voici votre reçu '+o.reference+' : '+location.href)})</script>
+<script type="module">
+try{const lib=await import('/vendor/pdfjs/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs';
+const page=await(await lib.getDocument({url:location.pathname.replace(/\/$/,'')+'/pdf',standardFontDataUrl:'/vendor/fonts/',disableFontFace:false,useSystemFonts:false}).promise).getPage(1);
+const viewport=page.getViewport({scale:2}),canvas=Object.assign(document.createElement('canvas'),{width:viewport.width,height:viewport.height});
+await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;document.getElementById('vue').replaceChildren(canvas);
+const bouton=document.getElementById('img');bouton.disabled=false;
+bouton.onclick=()=>canvas.toBlob(b=>{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:location.pathname.split('/')[2].slice(0,8)+'.jpg'});
+const ref=document.getElementById('t').textContent.match(/REC-\d{4}-\d+/);if(ref)a.download=ref[0]+'.jpg';
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)},'image/jpeg',0.92)}
+catch(e){console.error(e);document.getElementById('vue').textContent='Aperçu indisponible : utilisez « Télécharger PDF ».'}
+</script></body></html>
