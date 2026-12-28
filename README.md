@@ -1,6 +1,6 @@
 # FINTRACK
 
-Cahier de comptes numérique pour une association à deux cycles. Montants en XAF.
+Cahier de comptes numérique pour une association. Montants en XAF.
 L’application **enregistre** les transactions ; elle n’encaisse et ne transfère aucun argent.
 
 ## Fonctions

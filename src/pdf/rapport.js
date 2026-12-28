@@ -11,7 +11,7 @@ export async function genererRapport(ops, par, titre, q) {
     if (n === 0) {
       entete(ecrire, p, P, par);
       ecrire(p, titre, P.titre_rapport);
-      ecrire(p, [q.cycle ? `Cycle ${q.cycle}` : 'Tous les cycles', q.categorie].filter(Boolean).join(' - '), P.filtres);
+      ecrire(p, q.categorie ? `Catégorie : ${q.categorie}` : '', P.filtres);
       ecrire(p, q.debut || q.fin ? `${jma(q.debut) || '...'} au ${jma(q.fin) || '...'}` : 'Toutes', P.periode);
       ecrire(p, new Date().toLocaleDateString('fr-FR', { timeZone: 'Africa/Douala' }), P.date_generation);
     }

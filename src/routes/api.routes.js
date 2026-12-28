@@ -61,7 +61,7 @@ const president = allow('president');
 
 function filtre(q, type) {
   const w = ['o.annule=0'], a = [];
-  for (const [val, sql] of [[type, 'o.type=?'], [q.cycle, 'o.cycle=?'], [q.categorie, 'o.categorie=?'], [q.debut, 'o.date_op>=?'], [q.fin, 'o.date_op<=?']])
+  for (const [val, sql] of [[type, 'o.type=?'], [q.categorie, 'o.categorie=?'], [q.debut, 'o.date_op>=?'], [q.fin, 'o.date_op<=?']])
     if (val) { w.push(sql); a.push(String(val)); }
   return { where: w.join(' AND '), a };
 }
@@ -69,7 +69,7 @@ const lister = (q, type, ordre = 'DESC') => { const f = filtre(q, type); return 
 
 const texte = z.string().trim().max(200).optional().default('');
 const operation = z.object({ categorie: texte, libelle: z.string().trim().min(1).max(200), tiers_nom: texte, tiers_contact: texte,
-  montant: z.coerce.number().int().positive().max(1e12), cycle: z.coerce.number().int().min(1).max(2), 
+  montant: z.coerce.number().int().positive().max(1e12), 
   date_op: z.string().date(), mode_paiement: z.enum(['espèces', 'mtn money', 'orange money', 'virement']) });
 for (const [chemin, type, prefixe] of [['recettes', 'recette', 'REC'], ['depenses', 'depense', 'DEP']]) {
   api.get(`/operations/${chemin}`, async (req, res) => res.json(await lister(req.query, type)));
@@ -78,9 +78,9 @@ for (const [chemin, type, prefixe] of [['recettes', 'recette', 'REC'], ['depense
     if (type === 'depense') d.categorie = '';
     const token = type === 'recette' && d.tiers_nom ? crypto.randomBytes(16).toString('hex') : null;
     const debut = `${prefixe}-${d.date_op.slice(0, 4)}-`;
-    const o = await get(`INSERT INTO operations(reference,type,categorie,libelle,tiers_nom,tiers_contact,montant,cycle,date_op,mode_paiement,token_public,cree_par)
-      VALUES((SELECT ? || printf('%04d',COALESCE(MAX(CAST(substr(reference,10) AS INTEGER)),0)+1) FROM operations WHERE reference LIKE ?),?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
-      [debut, debut + '%', type, d.categorie, d.libelle, d.tiers_nom, d.tiers_contact, d.montant, d.cycle, d.date_op, d.mode_paiement, token, req.user.id]);
+    const o = await get(`INSERT INTO operations(reference,type,categorie,libelle,tiers_nom,tiers_contact,montant,date_op,mode_paiement,token_public,cree_par)
+      VALUES((SELECT ? || printf('%04d',COALESCE(MAX(CAST(substr(reference,10) AS INTEGER)),0)+1) FROM operations WHERE reference LIKE ?),?,?,?,?,?,?,?,?,?,?) RETURNING *`,
+      [debut, debut + '%', type, d.categorie, d.libelle, d.tiers_nom, d.tiers_contact, d.montant, d.date_op, d.mode_paiement, token, req.user.id]);
     await journaliser(req.user.id, 'creation', type, o.id, `${o.reference} ${o.montant}`);
     res.status(201).json(o);
   });
@@ -92,7 +92,7 @@ api.delete('/operations/:id', president, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Trésorerie par moyen de paiement, tous cycles confondus
+// Trésorerie par moyen de paiement
 api.get('/tresorerie', async (req, res) => {
   const soldes = { 'espèces': 0, 'mtn money': 0, 'orange money': 0 };
   for (const l of await all(`SELECT mode_paiement mode,SUM(CASE type WHEN 'recette' THEN montant ELSE -montant END) solde FROM operations WHERE annule=0 GROUP BY mode_paiement`))
@@ -112,7 +112,7 @@ api.patch('/parametres', president, async (req, res) => {
 });
 
 api.get('/admin/dashboard', async (req, res) => {
-  const f = filtre({ cycle: req.query.cycle });
+  const f = filtre({});
   const mois = await all(`SELECT substr(date_op,1,7) mois,SUM(CASE WHEN type='recette' THEN montant ELSE 0 END) recettes,SUM(CASE WHEN type='depense' THEN montant ELSE 0 END) depenses FROM operations o WHERE ${f.where} GROUP BY mois ORDER BY mois`, f.a);
   const recettes = mois.reduce((s, m) => s + m.recettes, 0), depenses = mois.reduce((s, m) => s + m.depenses, 0);
   res.json({ recettes, depenses, solde: recettes - depenses, mois });
@@ -160,7 +160,7 @@ api.get('/rapports/:type.:ext', async (req, res) => {
   res.attachment(`rapport-${type}.${ext}`);
   if (ext === 'pdf') return res.send(await genererRapport(ops, await params(), types[type][1], req.query));
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Opérations');
-  ws.columns = ['reference', 'type', 'date_op', 'categorie', 'libelle', 'tiers_nom', 'montant', 'cycle', 'mode_paiement'].map(key => ({ header: key, key, width: 18 }));
+  ws.columns = ['reference', 'type', 'date_op', 'categorie', 'libelle', 'tiers_nom', 'montant', 'mode_paiement'].map(key => ({ header: key, key, width: 18 }));
   ws.addRows(ops);
   await wb.xlsx.write(res);
   res.end();

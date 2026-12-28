@@ -11,6 +11,7 @@ for (const t of ['utilisateurs', 'operations', 'parametres', 'journal_activite']
   if (!Array.isArray(data[t])) throw new Error('Table absente : ' + t);
   lot.push(`DELETE FROM ${t}`);
   for (const ligne of data[t]) {
+    if (t === 'operations') { delete ligne.cycle; delete ligne.compte_id; } // anciennes sauvegardes
     const cols = Object.keys(ligne);
     if (!cols.every(c => /^[a-z_]+$/.test(c))) throw new Error('Colonne invalide');
     lot.push({ sql: `INSERT INTO ${t}(${cols}) VALUES(${cols.map(() => '?')})`, args: Object.values(ligne) });
